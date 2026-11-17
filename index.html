@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2196F3">
+<title>Planning</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--blue:#2196F3;--bg:#121212;--cell:#1b1b1b;--line:#555;--txt:#eee;--muted:#9a9a9a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Roboto,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+header{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;display:flex;align-items:center;padding:6px 4px;box-shadow:0 2px 4px #0006}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:10px 12px;cursor:pointer;min-width:48px}
+header .nav{font-size:17px;white-space:nowrap}
+.title{flex:1;text-align:center;font-size:20px;font-weight:500;cursor:pointer;line-height:1.1}
+.title small{display:block;font-size:12px;opacity:.85}
+.tabs{display:flex;background:#1a1a1a}
+.tabs button{flex:1;padding:12px;background:none;border:0;color:var(--blue);font-weight:600;font-size:15px;text-transform:uppercase;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff}
+.wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th{background:var(--blue);color:#fff;font-weight:600;padding:12px 6px;font-size:15px;line-height:1.15}
+td{background:var(--cell);border:1px solid var(--line);text-align:center;padding:0 4px;height:64px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.month td{height:40px;font-size:16px}
+td.c{cursor:pointer}
+td.c:active{filter:brightness(1.4)}
+th.jour,td.jour{position:sticky;left:0;z-index:2;min-width:86px}
+td.jour{z-index:1}
+td.com{text-align:left;padding:4px 8px;min-width:200px;max-width:280px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+td.empty{color:#555}
+.pos{color:#8be28f}.neg{color:#ff8a80}
+td.today.jour{box-shadow:inset 0 0 0 3px var(--blue)}
+tfoot td{background:var(--blue);color:#fff;font-weight:700;border-color:var(--blue);height:52px;font-size:18px}
+tfoot td.jour{text-align:left;padding-left:12px}
+/* overlay / sheets */
+#ov{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:50}
+#ov.show{display:flex}
+.sheet{background:#262626;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:16px;max-height:90vh;overflow:auto}
+@media(min-width:700px){#ov{align-items:center}.sheet{border-radius:14px}}
+.sheet h3{margin:0 0 12px;font-weight:500;font-size:18px}
+.list button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);font-size:18px;padding:14px 10px;border-radius:8px;cursor:pointer}
+.list button:hover,.list button.sel{background:#333}
+.list button.sel{color:var(--blue);font-weight:600}
+.list button.red{color:#ff6b6b}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.actions button{border:0;border-radius:8px;padding:12px 16px;font-size:16px;font-weight:600;cursor:pointer;background:#3a3a3a;color:var(--txt)}
+.actions button.pri{background:var(--blue);color:#fff}
+.actions button.left{margin-right:auto;color:#ff8a80}
+/* wheels */
+.wheels{display:flex;justify-content:center;align-items:center;gap:6px;position:relative;font-size:26px}
+.wheels::before{content:"";position:absolute;left:12%;right:12%;top:80px;height:44px;border-top:2px solid var(--blue);border-bottom:2px solid var(--blue);pointer-events:none}
+.wheel{height:204px;width:90px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;
+  mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel .it{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
+.wheel .pad{height:80px}
+.sep{font-size:26px;font-weight:600}
+.now{display:block;margin:10px auto 0;background:none;border:1px solid var(--blue);color:var(--blue);border-radius:20px;padding:6px 16px;cursor:pointer}
+/* colors */
+.colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.colors button{height:56px;border-radius:10px;border:2px solid #555;cursor:pointer;font-weight:600;font-size:13px}
+.colors button.sel{border:3px solid #fff}
+textarea,input[type=number]{width:100%;background:#1b1b1b;color:var(--txt);border:1px solid #555;border-radius:8px;padding:10px;font-size:17px;font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+label{display:block;margin:8px 0 4px;color:var(--muted)}
+/* synchronisation */
+header .sync{min-width:36px;padding:8px 6px;font-size:20px;position:relative}
+header .sync::after{content:"";position:absolute;right:4px;bottom:8px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--blue)}
+.sync.ok::after{background:#4caf50}.sync.pending::after,.sync.wait::after{background:#ffb300}
+.sync.off::after{background:#9e9e9e}.sync.error::after{background:#f44336}
+#banner{background:#3a2f00;color:#ffe08a;padding:8px 12px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#banner[hidden]{display:none}
+#banner button{background:#ffd54f;color:#000;border:0;border-radius:16px;padding:6px 12px;font-weight:600;cursor:pointer}
+.acct{background:#1b1b1b;border-radius:8px;padding:10px;margin-bottom:8px;font-size:15px;color:var(--muted)}
+.acct b{color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <button id="menuBtn" aria-label="Menu">☰</button>
+  <button class="nav" id="prev"></button>
+  <div class="title" id="title"></div>
+  <button class="nav" id="next"></button>
+  <button id="syncIco" class="sync off" title="Synchronisation">☁</button>
+</header>
+<div class="tabs">
+  <button data-v="week">Semaine</button>
+  <button data-v="month">Mois</button>
+</div>
+<div id="banner" hidden>Données enregistrées sur cet appareil uniquement. <button id="bannerBtn">Se connecter avec Google</button></div>
+<div class="wrap"><table id="tbl"></table></div>
+<div id="ov"><div class="sheet" id="sheet"></div></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+
+<script>
+/* ---------- Données ---------- */
+const KEY='planning-data-v1', CFG='planning-cfg-v1';
+const PAUSES=[0,15,30,45,60,90,120];
+const COLORS=[
+  {n:'Aucune',c:''},{n:'Jaune',c:'#FFD600'},{n:'Orange',c:'#FF9800'},{n:'Rouge',c:'#E53935'},
+  {n:'Vert',c:'#43A047'},{n:'Bleu',c:'#1E88E5'},{n:'Violet',c:'#8E24AA'},{n:'Gris',c:'#757575'}];
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){alert('Sauvegarde impossible : '+e.message)}}
+let data=load(KEY,{});            // { "2026-09-07": {arr:720, dep:1065, pause:0, com:"", color:""} }
+let cfg=Object.assign({daily:420},load(CFG,{}));  // 7h = 420 min
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+/* ---------- Utilitaires ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>pad(Math.floor(Math.abs(m)/60))+'h'+pad(Math.abs(m)%60);
+const signed=m=>(m>0?'+':m<0?'-':'')+hm(m);
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
+const dayLabel=d=>d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+d.getDate();
+const fmtDate=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+const get=k=>data[k]||{};
+function calc(e){
+  if(e.arr==null||e.dep==null)return null;
+  let d=e.dep-e.arr; if(d<0)d+=1440;            // départ après minuit
+  d-=(e.pause||0); return {dur:d, supp:d-cfg.daily};
+}
+function setField(k,f,v){
+  const e=Object.assign({},get(k));
+  if(v===null||v===''||v===undefined)delete e[f]; else e[f]=v;
+  if(Object.keys(e).length)data[k]=e; else delete data[k];
+  save(); render();
+  if(window.sync)sync.save(k,data[k]||null);
+}
+
+/* ---------- Pont avec la synchronisation Firebase (script module plus bas) ---------- */
+let syncState='off',syncUser='';
+const SYNC_TXT={off:'non connecté',wait:'connexion…',ok:'synchronisé',pending:'envoi en attente (hors ligne ?)',error:'erreur de synchronisation'};
+window.app={
+  get data(){return data},
+  get cfg(){return cfg},
+  remote(d){data=d;save();render()},
+  remoteCfg(c){cfg=Object.assign({daily:420},c);save();render()},
+  status(s,user){syncState=s;if(user!==undefined)syncUser=user||'';renderSync()}
+};
+function renderSync(){
+  const i=document.getElementById('syncIco');
+  i.className='sync '+syncState;i.title='Synchronisation : '+SYNC_TXT[syncState]+(syncUser?' ('+syncUser+')':'');
+  document.getElementById('banner').hidden=!(window.sync&&syncState==='off');
+}
+function login(){
+  if(location.protocol==='file:'){alert('La connexion Google ne fonctionne pas quand l\'app est ouverte comme fichier (file://).\n\nOuvrez-la par son adresse web : http://localhost:8765 sur ce PC, ou l\'adresse GitHub Pages une fois en ligne.');return}
+  if(window.sync)sync.login();else alert('Synchronisation indisponible : vérifiez la connexion Internet puis relancez l\'app.')}
+
+/* ---------- Rendu ---------- */
+let view=load('planning-view','week'), cur=new Date();
+function days(){
+  if(view==='week'){const m=monday(cur);return [...Array(7)].map((_,i)=>addDays(m,i))}
+  const y=cur.getFullYear(),mo=cur.getMonth(),n=new Date(y,mo+1,0).getDate();
+  return [...Array(n)].map((_,i)=>new Date(y,mo,i+1));
+}
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  const T=document.getElementById('title'),P=document.getElementById('prev'),N=document.getElementById('next');
+  if(view==='week'){
+    const m=monday(cur);
+    P.textContent='‹ S'+isoWeek(addDays(m,-7)); N.textContent='S'+isoWeek(addDays(m,7))+' ›';
+    T.innerHTML='S'+isoWeek(m)+'<small>du '+fmtDate(m)+' au '+fmtDate(addDays(m,6))+'</small>';
+  }else{
+    const f=o=>new Date(cur.getFullYear(),cur.getMonth()+o,1).toLocaleDateString('fr-FR',{month:'short'});
+    P.textContent='‹ '+f(-1); N.textContent=f(1)+' ›';
+    const t=cur.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+    T.textContent=t.charAt(0).toUpperCase()+t.slice(1);
+  }
+  const today=key(new Date());
+  let tDur=0,tSupp=0,tPause=0;
+  let h='<thead><tr><th class="jour">Jour</th><th>Arrivée</th><th>Départ</th><th>Pause</th><th>Durée</th><th>Commentaire</th><th>Heures<br>supp.</th></tr></thead><tbody>';
+  for(const d of days()){
+    const k=key(d),e=get(k),r=calc(e);
+    if(r){tDur+=r.dur;tSupp+=r.supp;tPause+=e.pause||0}
+    const col=e.color?`background:${e.color};color:${light(e.color)?'#000':'#fff'};font-weight:700`:'';
+    h+=`<tr data-k="${k}">
+      <td class="c jour${k===today?' today':''}" data-f="color" style="${col}">${dayLabel(d)}</td>
+      <td class="c" data-f="arr">${e.arr!=null?hm(e.arr):''}</td>
+      <td class="c" data-f="dep">${e.dep!=null?hm(e.dep):''}</td>
+      <td class="c${e.pause?'':' empty'}" data-f="pause">${hm(e.pause||0)}</td>
+      <td>${r?hm(r.dur):''}</td>
+      <td class="c com" data-f="com">${esc(e.com||'')}</td>
+      <td class="${r?(r.supp>0?'pos':r.supp<0?'neg':''):''}">${r?signed(r.supp):''}</td></tr>`;
+  }
+  h+=`</tbody><tfoot><tr><td class="jour">Total</td><td></td><td></td><td>${hm(tPause)}</td><td>${hm(tDur)}</td><td></td><td>${signed(tSupp)}</td></tr></tfoot>`;
+  const tb=document.getElementById('tbl'); tb.innerHTML=h; tb.className=view==='month'?'month':'';
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function light(hex){const n=parseInt(hex.slice(1),16);return ((n>>16)*299+((n>>8&255)*587)+((n&255)*114))/1000>150}
+
+/* ---------- Fenêtres ---------- */
+const ov=document.getElementById('ov'),sheet=document.getElementById('sheet');
+function open(html){sheet.innerHTML=html;ov.classList.add('show')}
+function close(){ov.classList.remove('show');sheet.innerHTML=''}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const titleOf=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('fr-FR',{weekday:'short'})+' '+d+'/'+m+'/'+y};
+
+function wheel(n,sel){
+  const w=document.createElement('div');w.className='wheel';
+  w.innerHTML='<div class="pad"></div>'+[...Array(n)].map((_,i)=>`<div class="it" data-i="${i}">${pad(i)}</div>`).join('')+'<div class="pad"></div>';
+  w.val=()=>Math.min(n-1,Math.max(0,Math.round(w.scrollTop/44)));
+  w.set=(i,smooth)=>w.scrollTo({top:i*44,behavior:smooth?'smooth':'auto'});
+  w.addEventListener('click',e=>{const it=e.target.closest('.it');if(it)w.set(+it.dataset.i,true)});
+  requestAnimationFrame(()=>w.set(sel));
+  return w;
+}
+function pickTime(k,f){
+  const now=new Date(), v=get(k)[f], init=v!=null?v:now.getHours()*60+now.getMinutes();
+  open(`<h3>${f==='arr'?'Arrivée':'Départ'} — ${titleOf(k)}</h3><div class="wheels" id="wh"></div>
+    <button class="now" id="nowB">Maintenant</button>
+    <div class="actions"><button class="left" id="clr">Effacer</button><button id="cc">Annuler</button><button class="pri" id="ok">OK</button></div>`);
+  const H=wheel(24,Math.floor(init/60)),M=wheel(60,init%60),s=document.createElement('span');
+  s.className='sep';s.textContent='h';
+  document.getElementById('wh').append(H,s,M);
+  nowB.onclick=()=>{const n=new Date();H.set(n.getHours(),true);M.set(n.getMinutes(),true)};
+  clr.onclick=()=>{close();setField(k,f,null)};
+  cc.onclick=close;
+  ok.onclick=()=>{const m=H.val()*60+M.val();close();setField(k,f,m)};
+}
+function pickPause(k){
+  const p=get(k).pause||0;
+  open(`<h3>Pause — ${titleOf(k)}</h3><div class="list">${PAUSES.map(m=>`<button data-m="${m}" class="${m===p?'sel':''}">${hm(m)}</button>`).join('')}</div>`);
+  sheet.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{close();setField(k,'pause',+b.dataset.m||null)});
+}
+function pickColor(k){
+  const c=get(k).color||'';
+  open(`<h3>Couleur — ${titleOf(k)}</h3><div class="colors">${COLORS.map(o=>`<button data-c="${o.c}" class="${o.c===c?'sel':''}" style="background:${o.c||'#1b1b1b'};color:${o.c&&light(o.c)?'#000':'#fff'}">${o.n}</button>`).join('')}</div>
+    <div class="actions"><button id="cc">Annuler</button></div>`);
+  sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();setField(k,'color',b.dataset.c)});
+  cc.onclick=close;
+}
+function editCom(k){
+  open(`<h3>Commentaire — ${titleOf(k)}</h3><textarea id="ta"></textarea>
+    <div class="actions"><button class="left" id="clr">Effacer</button><button id="cc">Annuler</button><button class="pri" id="ok">OK</button></div>`);
+  ta.value=get(k).com||'';ta.focus();
+  clr.onclick=()=>{close();setField(k,'com',null)};
+  cc.onclick=close;
+  ok.onclick=()=>{const v=ta.value.trim();close();setField(k,'com',v)};
+}
+document.getElementById('tbl').addEventListener('click',e=>{
+  const td=e.target.closest('td.c');if(!td)return;
+  const k=td.parentElement.dataset.k,f=td.dataset.f;
+  ({arr:()=>pickTime(k,'arr'),dep:()=>pickTime(k,'dep'),pause:()=>pickPause(k),color:()=>pickColor(k),com:()=>editCom(k)})[f]();
+});
+
+/* ---------- Menu : réglages, export, sauvegarde ---------- */
+function download(name,content,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportCSV(){
+  const rows=[['Jour','Date','Arrivée','Départ','Pause','Durée','Commentaire','Heures supp.']];
+  for(const d of days()){const k=key(d),e=get(k),r=calc(e);
+    rows.push([dayLabel(d),fmtDate(d),e.arr!=null?hm(e.arr):'',e.dep!=null?hm(e.dep):'',hm(e.pause||0),r?hm(r.dur):'',e.com||'',r?signed(r.supp):''])}
+  const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const name=view==='week'?`planning_S${isoWeek(monday(cur))}_${monday(cur).getFullYear()}.csv`:`planning_${cur.getFullYear()}-${pad(cur.getMonth()+1)}.csv`;
+  download(name,csv,'text/csv');
+}
+document.getElementById('menuBtn').onclick=()=>{
+  const acct=syncUser&&syncState!=='off'
+    ?`<div class="acct">Compte : <b>${esc(syncUser)}</b><br>État : ${SYNC_TXT[syncState]}</div>`
+    :`<div class="acct">Synchronisation Android ↔ PC : <b>${SYNC_TXT[syncState]}</b></div>`;
+  open(`<h3>Menu</h3>${acct}<div class="list">
+    ${syncUser&&syncState!=='off'?'<button id="mOut" class="red">Se déconnecter</button>':'<button id="mIn" class="sel">Se connecter avec Google</button>'}
+    <button id="mToday">Aller à aujourd'hui</button>
+    <button id="mCsv">Exporter la ${view==='week'?'semaine':'mois'} (CSV / Excel)</button>
+    <button id="mPrint">Imprimer / PDF</button>
+    <button id="mBak">Sauvegarder toutes les données (JSON)</button>
+    <button id="mRes">Restaurer une sauvegarde (JSON)</button></div>
+    <label>Heures à faire par jour</label>
+    <div style="display:flex;gap:8px"><input type="number" id="dh" min="0" max="23" value="${Math.floor(cfg.daily/60)}"><span class="sep">h</span><input type="number" id="dm" min="0" max="59" step="5" value="${cfg.daily%60}"></div>
+    <div class="actions"><button class="pri" id="cc">Fermer</button></div>`);
+  mToday.onclick=()=>{cur=new Date();close();render()};
+  mCsv.onclick=()=>{close();exportCSV()};
+  mPrint.onclick=()=>{close();setTimeout(print,100)};
+  mBak.onclick=()=>{close();download('planning_sauvegarde_'+key(new Date())+'.json',JSON.stringify({version:1,cfg,data},null,1),'application/json')};
+  mRes.onclick=()=>{close();fileIn.click()};
+  if(window.mIn)mIn.onclick=()=>{close();login()};
+  if(window.mOut)mOut.onclick=()=>{if(confirm('Se déconnecter ? Les données restent sur cet appareil mais ne seront plus synchronisées.')){close();sync.logout()}};
+  const upd=()=>{cfg.daily=(+dh.value||0)*60+(+dm.value||0);save();render();if(window.sync)sync.saveCfg(cfg)};
+  dh.onchange=upd;dm.onchange=upd;cc.onclick=close;
+};
+fileIn.onchange=async()=>{
+  const f=fileIn.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j.data)throw new Error('fichier invalide');
+    if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){data=j.data;if(j.cfg)cfg=Object.assign(cfg,j.cfg);save();render();
+      if(window.sync){sync.saveAll(data);sync.saveCfg(cfg)}}}
+  catch(e){alert('Restauration impossible : '+e.message)}
+  fileIn.value='';
+};
+
+/* ---------- Navigation ---------- */
+document.getElementById('prev').onclick=()=>{cur=view==='week'?addDays(cur,-7):new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
+document.getElementById('next').onclick=()=>{cur=view==='week'?addDays(cur,7):new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+document.getElementById('title').onclick=()=>{cur=new Date();render()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;try{localStorage.setItem('planning-view',JSON.stringify(view))}catch(e){}render()});
+let tx=null;  // balayage gauche/droite sur l'en-tête pour changer de semaine
+document.querySelector('header').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.querySelector('header').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)(dx>0?prev:next).click();tx=null});
+
+document.getElementById('syncIco').onclick=()=>document.getElementById('menuBtn').click();
+document.getElementById('bannerBtn').onclick=login;
+
+render();renderSync();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+
+<!-- ---------- Synchronisation Firebase (Google + Firestore) ---------- -->
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut}
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot,writeBatch}
+  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// Configuration publique du projet Firebase (la sécurité est assurée par les règles Firestore)
+const fb=initializeApp({
+  apiKey:"AIzaSyC8qiy4YYJQ6ZKhwCe8TgKPiRbU7rokr7c",
+  // La page de connexion Google est hébergée dans l'app (dossier __/auth) : tout reste sur la même adresse,
+  // ce qui évite les blocages de pop-up et de cookies tiers (PC, Android, app installée).
+  // (uniquement en HTTPS : Firebase impose https:// pour cette page ; en local on passe par firebaseapp.com)
+  authDomain:location.protocol==='https:'?location.host:"planning-bd9d6.firebaseapp.com",
+  projectId:"planning-bd9d6",
+  storageBucket:"planning-bd9d6.firebasestorage.app",
+  messagingSenderId:"147628068854",
+  appId:"1:147628068854:web:0ecbc5c3817f8ce98f01d7"
+});
+const auth=getAuth(fb);
+// Cache local persistant : l'app fonctionne hors ligne et envoie les modifications au retour du réseau
+const db=initializeFirestore(fb,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+
+let uid=null,unsubs=[],serverKeys=[];
+const dayRef=k=>doc(db,'users',uid,'days',k);
+const cfgRef=()=>doc(db,'users',uid,'settings','cfg');
+let warned=false;
+function fail(e){
+  console.error(e);app.status('error');
+  if(!warned&&e&&e.code==='permission-denied'){warned=true;alert('Accès refusé par Firebase : vérifiez que les règles Firestore sont bien publiées.')}
+}
+
+window.sync={
+  async login(){
+    const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    try{
+      if(location.protocol==='https:'){app.status('wait','');await signInWithRedirect(auth,p)}  // en ligne : redirection, même adresse
+      else await signInWithPopup(auth,p);                                                       // en local (test PC) : fenêtre pop-up
+    }catch(e){
+      app.status('off','');
+      if(e.code==='auth/popup-blocked')alert('La fenêtre de connexion Google a été bloquée. Autorisez les pop-ups pour ce site puis réessayez.');
+      else if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code))alert('Connexion impossible : '+(e.code||e.message));
+    }
+  },
+  logout:()=>signOut(auth),
+  save(k,e){if(uid)(e?setDoc(dayRef(k),e):deleteDoc(dayRef(k))).catch(fail)},
+  saveCfg(c){if(uid)setDoc(cfgRef(),c).catch(fail)},
+  async saveAll(d){            // restauration : la base devient identique à la sauvegarde
+    if(!uid)return;
+    const ops=[...serverKeys.filter(k=>!(k in d)).map(k=>b=>b.delete(dayRef(k))),
+               ...Object.keys(d).map(k=>b=>b.set(dayRef(k),d[k]))];
+    for(let i=0;i<ops.length;i+=450){const b=writeBatch(db);ops.slice(i,i+450).forEach(f=>f(b));await b.commit().catch(fail)}
+  }
+};
+app.status('off');
+getRedirectResult(auth).catch(e=>{console.error(e);app.status('off','');alert('Connexion Google refusée : '+(e.code||e.message))});
+
+onAuthStateChanged(auth,u=>{
+  unsubs.forEach(f=>f());unsubs=[];uid=u?u.uid:null;
+  if(!u){app.status('off','');return}
+  app.status('wait',u.email);
+  // Première connexion sur cet appareil : on envoie les journées déjà saisies localement
+  const flag='planning-migrated-'+uid, migrated=localStorage.getItem(flag);
+  const local=JSON.parse(JSON.stringify(app.data)), localCfg={...app.cfg};
+  let done=!!migrated, cfgSeen=false;
+
+  unsubs.push(onSnapshot(collection(db,'users',uid,'days'),{includeMetadataChanges:true},snap=>{
+    const d={};snap.forEach(x=>d[x.id]=x.data());
+    if(!done){
+      if(snap.metadata.fromCache)return;        // attendre la réponse du serveur avant de fusionner
+      done=true;
+      const add=Object.keys(local).filter(k=>!(k in d));
+      for(let i=0;i<add.length;i+=450){const b=writeBatch(db);add.slice(i,i+450).forEach(k=>{b.set(dayRef(k),local[k]);d[k]=local[k]});b.commit().catch(fail)}
+      try{localStorage.setItem(flag,'1')}catch(e){}
+    }
+    serverKeys=Object.keys(d);
+    app.remote(d);
+    app.status(snap.metadata.hasPendingWrites?'pending':'ok');
+  },fail));
+
+  unsubs.push(onSnapshot(cfgRef(),s=>{
+    if(s.exists())app.remoteCfg(s.data());
+    else if(!cfgSeen&&!s.metadata.fromCache)setDoc(cfgRef(),localCfg).catch(fail);
+    cfgSeen=true;
+  },fail));
+});
+</script>
+<style media="print">header,.tabs,#ov{display:none!important}body{background:#fff;color:#000}td,th{background:#fff!important;color:#000!important;border:1px solid #000!important;height:auto!important;padding:4px!important}table{min-width:0}</style>
+</body>
+</html>
