@@ -11,34 +11,46 @@
 :root{--blue:#2196F3;--bg:#121212;--cell:#1b1b1b;--line:#555;--txt:#eee;--muted:#9a9a9a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Roboto,"Segoe UI",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:96px}
 button{font-family:inherit}
-header{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;display:flex;align-items:center;padding:6px 4px;box-shadow:0 2px 4px #0006}
-header button{background:none;border:0;color:#fff;font-size:22px;padding:10px 12px;cursor:pointer;min-width:48px}
-header .nav{font-size:17px;white-space:nowrap}
-.title{flex:1;text-align:center;font-size:20px;font-weight:500;cursor:pointer;line-height:1.1}
-.title small{display:block;font-size:12px;opacity:.85}
+header{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;display:flex;align-items:center;padding:4px 2px;box-shadow:0 2px 4px #0006}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:8px 8px;cursor:pointer;min-width:40px}
+header .nav{font-size:16px;white-space:nowrap}
+.title{flex:1;text-align:center;font-size:19px;font-weight:500;cursor:pointer;line-height:1.1;min-width:0}
+.title small{display:block;font-size:12px;opacity:.85;white-space:nowrap}
 .tabs{display:flex;background:#1a1a1a}
 .tabs button{flex:1;padding:12px;background:none;border:0;color:var(--blue);font-weight:600;font-size:15px;text-transform:uppercase;cursor:pointer}
 .tabs button.on{background:var(--blue);color:#fff}
+
+/* Tableau : en portrait, Jour + Arrivée + Départ + Pause + Durée remplissent l'écran,
+   Commentaire et Heures supp. sont à droite (glisser le doigt). */
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;width:100%;min-width:760px}
-th{background:var(--blue);color:#fff;font-weight:600;padding:12px 6px;font-size:15px;line-height:1.15}
-td{background:var(--cell);border:1px solid var(--line);text-align:center;padding:0 4px;height:64px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.month td{height:40px;font-size:16px}
+table{border-collapse:collapse;table-layout:fixed;width:184vw}
+col.cj{width:24vw} col.ct{width:19vw} col.cc{width:60vw} col.cs{width:24vw}
+@media(min-width:700px){table{width:100%} col.cj{width:12%} col.ct{width:10%} col.cc{width:auto} col.cs{width:11%}}
+th{background:var(--blue);color:#fff;font-weight:600;padding:10px 2px;font-size:14px;line-height:1.15}
+td{background:var(--cell);border:1px solid var(--line);text-align:center;padding:4px 2px;height:60px;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+@media(min-width:700px){th{font-size:15px}td{font-size:17px;height:64px}}
+.month td{height:44px;font-size:15px}
 td.c{cursor:pointer}
 td.c:active{filter:brightness(1.4)}
-th.jour,td.jour{position:sticky;left:0;z-index:2;min-width:86px}
-td.jour{z-index:1}
-td.com{text-align:left;padding:4px 8px;min-width:200px;max-width:280px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+th.jour,td.jour{position:sticky;left:0;z-index:2}
+td.jour{z-index:1;white-space:normal;line-height:1.15}
+td .tag{display:block;font-size:11px;font-weight:600;margin-top:2px;opacity:.95}
+td.com{text-align:left;padding:4px 8px;font-size:14px;white-space:pre-wrap;word-break:break-word;line-height:1.25}
+td.com .hol{color:#ff8a80}
 td.empty{color:#555}
 .pos{color:#8be28f}.neg{color:#ff8a80}
 td.today.jour{box-shadow:inset 0 0 0 3px var(--blue)}
-tfoot td{background:var(--blue);color:#fff;font-weight:700;border-color:var(--blue);height:52px;font-size:18px}
-tfoot td.jour{text-align:left;padding-left:12px}
-/* overlay / sheets */
+tfoot td{background:var(--blue);color:#fff;font-weight:700;border-color:var(--blue);height:52px;font-size:17px}
+tfoot td.jour{text-align:left;padding-left:10px}
+tfoot td.com{font-weight:400;font-size:14px;border-left:1px solid #fff6}
+#tbl tfoot td.com:empty::before{content:"✎ note…";opacity:.6}
+
+/* Fenêtres */
 #ov{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:50}
 #ov.show{display:flex}
-.sheet{background:#262626;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:16px;max-height:90vh;overflow:auto}
+.sheet{background:#262626;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:16px;max-height:92vh;overflow:auto}
 @media(min-width:700px){#ov{align-items:center}.sheet{border-radius:14px}}
 .sheet h3{margin:0 0 12px;font-weight:500;font-size:18px}
 .list button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);font-size:18px;padding:14px 10px;border-radius:8px;cursor:pointer}
@@ -49,7 +61,15 @@ tfoot td.jour{text-align:left;padding-left:12px}
 .actions button{border:0;border-radius:8px;padding:12px 16px;font-size:16px;font-weight:600;cursor:pointer;background:#3a3a3a;color:var(--txt)}
 .actions button.pri{background:var(--blue);color:#fff}
 .actions button.left{margin-right:auto;color:#ff8a80}
-/* wheels */
+.hint{color:var(--muted);font-size:14px;line-height:1.4}
+.heard{font-style:italic;color:var(--muted);margin:0 0 10px}
+.recap div{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid #333;font-size:17px}
+.recap b{text-align:right;white-space:pre-wrap}
+
+/* Roues des heures + saisie clavier */
+.kb{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.kb input{flex:1;background:#1b1b1b;color:var(--txt);border:1px solid #555;border-radius:8px;padding:10px;font-size:20px;text-align:center;font-variant-numeric:tabular-nums}
+.kb input:focus{outline:2px solid var(--blue);border-color:transparent}
 .wheels{display:flex;justify-content:center;align-items:center;gap:6px;position:relative;font-size:26px}
 .wheels::before{content:"";position:absolute;left:12%;right:12%;top:80px;height:44px;border-top:2px solid var(--blue);border-bottom:2px solid var(--blue);pointer-events:none}
 .wheel{height:204px;width:90px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;
@@ -58,17 +78,30 @@ tfoot td.jour{text-align:left;padding-left:12px}
 .wheel .it{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
 .wheel .pad{height:80px}
 .sep{font-size:26px;font-weight:600}
-.now{display:block;margin:10px auto 0;background:none;border:1px solid var(--blue);color:var(--blue);border-radius:20px;padding:6px 16px;cursor:pointer}
-/* colors */
+.chips{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.chips button{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:20px;padding:8px 16px;font-size:15px;cursor:pointer}
+.chips button.q{background:var(--blue);color:#fff;font-weight:700}
+.mic{background:#333;border:0;border-radius:50%;width:46px;height:46px;font-size:20px;cursor:pointer;flex:none}
+.mic.rec,#micFab.rec{background:#e53935;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #e5393533}}
+#micFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;width:60px;height:60px;border-radius:50%;border:0;
+  background:var(--blue);color:#fff;font-size:26px;box-shadow:0 3px 8px #000a;cursor:pointer}
+#micFab[hidden]{display:none}
+
+/* Couleurs */
 .colors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.colors button{height:56px;border-radius:10px;border:2px solid #555;cursor:pointer;font-weight:600;font-size:13px}
+.colors button{height:56px;border-radius:10px;border:2px solid #555;cursor:pointer;font-weight:700;font-size:14px}
 .colors button.sel{border:3px solid #fff}
-textarea,input[type=number]{width:100%;background:#1b1b1b;color:var(--txt);border:1px solid #555;border-radius:8px;padding:10px;font-size:17px;font-family:inherit}
+.colors button.lab{grid-column:span 4;height:50px;font-size:17px}
+@media(min-width:420px){.colors button.lab{grid-column:span 4}}
+textarea,input[type=number],input[type=text]{width:100%;background:#1b1b1b;color:var(--txt);border:1px solid #555;border-radius:8px;padding:10px;font-size:17px;font-family:inherit}
 textarea{min-height:110px;resize:vertical}
-label{display:block;margin:8px 0 4px;color:var(--muted)}
-/* synchronisation */
-header .sync{min-width:36px;padding:8px 6px;font-size:20px;position:relative}
-header .sync::after{content:"";position:absolute;right:4px;bottom:8px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--blue)}
+.tarow{display:flex;gap:8px;align-items:flex-start}
+label{display:block;margin:10px 0 4px;color:var(--muted)}
+
+/* Synchronisation */
+header .sync{min-width:34px;padding:8px 4px;font-size:20px;position:relative}
+header .sync::after{content:"";position:absolute;right:2px;bottom:8px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--blue)}
 .sync.ok::after{background:#4caf50}.sync.pending::after,.sync.wait::after{background:#ffb300}
 .sync.off::after{background:#9e9e9e}.sync.error::after{background:#f44336}
 #banner{background:#3a2f00;color:#ffe08a;padding:8px 12px;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -76,6 +109,34 @@ header .sync::after{content:"";position:absolute;right:4px;bottom:8px;width:9px;
 #banner button{background:#ffd54f;color:#000;border:0;border-radius:16px;padding:6px 12px;font-weight:600;cursor:pointer}
 .acct{background:#1b1b1b;border-radius:8px;padding:10px;margin-bottom:8px;font-size:15px;color:var(--muted)}
 .acct b{color:var(--txt)}
+
+/* PDF du mois (impression) : sans date ni adresse du navigateur, couleurs de l'app conservées */
+#print{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important;padding:0}
+  body>*:not(#print){display:none!important}
+  #print{display:block;padding:10mm 11mm;color:#111;font-family:Roboto,"Segoe UI",Arial,sans-serif}
+  #print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#print .p-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2196F3;padding-bottom:3mm;margin-bottom:4mm}
+#print .p-name{font-size:16pt;font-weight:700}
+#print .p-co{font-size:12pt;font-weight:700;color:#2196F3}
+#print .p-title{text-align:right;font-size:10pt;color:#555}
+#print .p-month{font-size:16pt;font-weight:700;color:#111}
+#print table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}
+#print th{background:#2196F3;color:#fff;padding:2mm 1mm;font-weight:700;border:1px solid #2196F3;font-size:9pt}
+#print td{border:1px solid #bbb;padding:1mm 1.2mm;text-align:center;white-space:nowrap;height:auto;background:#fff;color:#111;font-size:9pt;overflow:visible}
+#print td.jour{text-align:left;white-space:normal;position:static}
+#print td .tag{font-size:7pt}
+#print td.com{text-align:left;white-space:pre-wrap;font-size:8pt;line-height:1.2}
+#print td.com .hol{color:#c62828;font-weight:700}
+#print tfoot td{background:#2196F3;color:#fff;font-weight:700;border-color:#2196F3;font-size:10pt}
+#print tfoot td.com{font-weight:400;font-size:8.5pt}
+#print .pos{color:#2e7d32;font-weight:700}
+#print .neg{color:#c62828;font-weight:700}
+#print .p-legend{margin-top:3mm;font-size:8.5pt;display:flex;gap:6mm;color:#333}
+#print .p-legend span::before{content:"";display:inline-block;width:3.5mm;height:3.5mm;margin-right:1.5mm;vertical-align:-.6mm;background:var(--c);border-radius:1mm}
 </style>
 </head>
 <body>
@@ -92,20 +153,27 @@ header .sync::after{content:"";position:absolute;right:4px;bottom:8px;width:9px;
 </div>
 <div id="banner" hidden>Données enregistrées sur cet appareil uniquement. <button id="bannerBtn">Se connecter avec Google</button></div>
 <div class="wrap"><table id="tbl"></table></div>
+<button id="micFab" hidden title="Commande vocale" aria-label="Commande vocale">🎤</button>
 <div id="ov"><div class="sheet" id="sheet"></div></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
+<div id="print"></div>
 
 <script>
 /* ---------- Données ---------- */
 const KEY='planning-data-v1', CFG='planning-cfg-v1';
 const PAUSES=[0,15,30,45,60,90,120];
+const FERIE='#E53935';
 const COLORS=[
-  {n:'Aucune',c:''},{n:'Jaune',c:'#FFD600'},{n:'Orange',c:'#FF9800'},{n:'Rouge',c:'#E53935'},
-  {n:'Vert',c:'#43A047'},{n:'Bleu',c:'#1E88E5'},{n:'Violet',c:'#8E24AA'},{n:'Gris',c:'#757575'}];
+  {n:'Aucune',c:''},
+  {n:'Congés',c:'#43A047',lab:1},{n:'Férié',c:FERIE,lab:1},{n:'CESI',c:'#FFD600',lab:1},
+  {n:'Orange',c:'#FF9800'},{n:'Bleu',c:'#1E88E5'},{n:'Violet',c:'#8E24AA'},{n:'Gris',c:'#757575'}];
+const LABEL={};COLORS.forEach(o=>{if(o.lab)LABEL[o.c]=o.n});
+const DEF_CFG={daily:420,name:'Laurent Langlois',company:'2Clicks'};
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){alert('Sauvegarde impossible : '+e.message)}}
-let data=load(KEY,{});            // { "2026-09-07": {arr:720, dep:1065, pause:0, com:"", color:""} }
-let cfg=Object.assign({daily:420},load(CFG,{}));  // 7h = 420 min
+// data : { "2026-09-07": {arr:720, dep:1065, pause:60, com:"", color:""}, "total-W2026-47": {com:"…"} }
+let data=load(KEY,{});
+let cfg=Object.assign({},DEF_CFG,load(CFG,{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 
 /* ---------- Utilitaires ---------- */
@@ -118,19 +186,60 @@ const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());retu
 function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)}
 const dayLabel=d=>d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+d.getDate();
 const fmtDate=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const monthName=d=>cap(d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function light(hex){const n=parseInt(hex.slice(1),16);return ((n>>16)*299+((n>>8&255)*587)+((n&255)*114))/1000>150}
 const get=k=>data[k]||{};
 function calc(e){
   if(e.arr==null||e.dep==null)return null;
   let d=e.dep-e.arr; if(d<0)d+=1440;            // départ après minuit
   d-=(e.pause||0); return {dur:d, supp:d-cfg.daily};
 }
-function setField(k,f,v){
+function setFields(k,obj){
   const e=Object.assign({},get(k));
-  if(v===null||v===''||v===undefined)delete e[f]; else e[f]=v;
+  for(const f in obj){const v=obj[f];
+    if(v===null||v===''||v===undefined||(f==='pause'&&v===0))delete e[f]; else e[f]=v}
   if(Object.keys(e).length)data[k]=e; else delete data[k];
   save(); render();
   if(window.sync)sync.save(k,data[k]||null);
 }
+const setField=(k,f,v)=>setFields(k,{[f]:v});
+
+/* ---------- Jours fériés (France métropolitaine) ---------- */
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+    h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+    n=h+l-7*m+114;
+  return new Date(y,Math.floor(n/31)-1,n%31+1);
+}
+const holCache={};
+function holidays(y){
+  if(holCache[y])return holCache[y];
+  const p=easter(y),H={},add=(d,n)=>H[key(d)]=n;
+  add(new Date(y,0,1),"Jour de l'an");   add(addDays(p,1),'Lundi de Pâques');
+  add(new Date(y,4,1),'Fête du Travail');add(new Date(y,4,8),'Victoire 1945');
+  add(addDays(p,39),'Ascension');        add(addDays(p,50),'Lundi de Pentecôte');
+  add(new Date(y,6,14),'Fête nationale');add(new Date(y,7,15),'Assomption');
+  add(new Date(y,10,1),'Toussaint');     add(new Date(y,10,11),'Armistice 1918');
+  add(new Date(y,11,25),'Noël');
+  return holCache[y]=H;
+}
+const holiday=d=>holidays(d.getFullYear())[key(d)]||'';
+
+/* ---------- Une ligne du tableau (écran, CSV et PDF) ---------- */
+function row(d){
+  const k=key(d),e=get(k),r=calc(e),hol=holiday(d);
+  const color=e.color==='none'?'':(e.color||(hol?FERIE:''));   // jour férié : rouge par défaut
+  return {d,k,e,r,hol,color,tag:hol||LABEL[color]||''};
+}
+const cellStyle=c=>c?`background:${c};color:${light(c)?'#000':'#fff'};font-weight:700`:'';
+const suppCls=r=>r?(r.supp>0?'pos':r.supp<0?'neg':''):'';
+const comHTML=R=>(R.hol?`<b class="hol">${esc(R.hol)}</b>`:'')+(R.hol&&R.e.com?'\n':'')+esc(R.e.com||'');
+const comText=R=>[R.hol,R.e.com].filter(Boolean).join(' — ');
+function totals(list){let D=0,S=0,P=0;for(const R of list)if(R.r){D+=R.r.dur;S+=R.r.supp;P+=R.e.pause||0}return{D,S,P}}
+const COLS='<colgroup><col class="cj"><col class="ct"><col class="ct"><col class="ct"><col class="ct"><col class="cc"><col class="cs"></colgroup>';
+const HEAD='<thead><tr><th class="jour">Jour</th><th>Arrivée</th><th>Départ</th><th>Pause</th><th>Durée</th><th>Commentaire</th><th>Heures<br>supp.</th></tr></thead>';
 
 /* ---------- Pont avec la synchronisation Firebase (script module plus bas) ---------- */
 let syncState='off',syncUser='';
@@ -139,7 +248,7 @@ window.app={
   get data(){return data},
   get cfg(){return cfg},
   remote(d){data=d;save();render()},
-  remoteCfg(c){cfg=Object.assign({daily:420},c);save();render()},
+  remoteCfg(c){cfg=Object.assign({},DEF_CFG,c);save();render()},
   status(s,user){syncState=s;if(user!==undefined)syncUser=user||'';renderSync()}
 };
 function renderSync(){
@@ -148,7 +257,7 @@ function renderSync(){
   document.getElementById('banner').hidden=!(window.sync&&syncState==='off');
 }
 function login(){
-  if(location.protocol==='file:'){alert('La connexion Google ne fonctionne pas quand l\'app est ouverte comme fichier (file://).\n\nOuvrez-la par son adresse web : http://localhost:8765 sur ce PC, ou l\'adresse GitHub Pages une fois en ligne.');return}
+  if(location.protocol==='file:'){alert('La connexion Google ne fonctionne pas quand l\'app est ouverte comme fichier (file://).\n\nOuvrez-la par son adresse web : https://lomax23.github.io');return}
   if(window.sync)sync.login();else alert('Synchronisation indisponible : vérifiez la connexion Internet puis relancez l\'app.')}
 
 /* ---------- Rendu ---------- */
@@ -158,49 +267,150 @@ function days(){
   const y=cur.getFullYear(),mo=cur.getMonth(),n=new Date(y,mo+1,0).getDate();
   return [...Array(n)].map((_,i)=>new Date(y,mo,i+1));
 }
+function tKey(){   // note libre de la ligne Total : une par semaine / une par mois
+  if(view==='week'){const m=monday(cur);return 'total-W'+addDays(m,3).getFullYear()+'-'+pad(isoWeek(m))}
+  return 'total-M'+cur.getFullYear()+'-'+pad(cur.getMonth()+1);
+}
+const periodName=()=>view==='week'?'semaine '+isoWeek(monday(cur)):monthName(cur);
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   const T=document.getElementById('title'),P=document.getElementById('prev'),N=document.getElementById('next');
   if(view==='week'){
-    const m=monday(cur);
+    const m=monday(cur),s=addDays(m,6),dm=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1);
     P.textContent='‹ S'+isoWeek(addDays(m,-7)); N.textContent='S'+isoWeek(addDays(m,7))+' ›';
-    T.innerHTML='S'+isoWeek(m)+'<small>du '+fmtDate(m)+' au '+fmtDate(addDays(m,6))+'</small>';
+    T.innerHTML='S'+isoWeek(m)+'<small>'+dm(m)+' → '+dm(s)+'/'+s.getFullYear()+'</small>';
   }else{
     const f=o=>new Date(cur.getFullYear(),cur.getMonth()+o,1).toLocaleDateString('fr-FR',{month:'short'});
     P.textContent='‹ '+f(-1); N.textContent=f(1)+' ›';
-    const t=cur.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-    T.textContent=t.charAt(0).toUpperCase()+t.slice(1);
+    T.textContent=monthName(cur);
   }
-  const today=key(new Date());
-  let tDur=0,tSupp=0,tPause=0;
-  let h='<thead><tr><th class="jour">Jour</th><th>Arrivée</th><th>Départ</th><th>Pause</th><th>Durée</th><th>Commentaire</th><th>Heures<br>supp.</th></tr></thead><tbody>';
-  for(const d of days()){
-    const k=key(d),e=get(k),r=calc(e);
-    if(r){tDur+=r.dur;tSupp+=r.supp;tPause+=e.pause||0}
-    const col=e.color?`background:${e.color};color:${light(e.color)?'#000':'#fff'};font-weight:700`:'';
-    h+=`<tr data-k="${k}">
-      <td class="c jour${k===today?' today':''}" data-f="color" style="${col}">${dayLabel(d)}</td>
+  const today=key(new Date()), list=days().map(row), t=totals(list), tk=tKey();
+  let h=COLS+HEAD+'<tbody>';
+  for(const R of list){const e=R.e;
+    h+=`<tr data-k="${R.k}">
+      <td class="c jour${R.k===today?' today':''}" data-f="color" style="${cellStyle(R.color)}">${dayLabel(R.d)}${R.tag?`<span class="tag">${esc(R.tag)}</span>`:''}</td>
       <td class="c" data-f="arr">${e.arr!=null?hm(e.arr):''}</td>
       <td class="c" data-f="dep">${e.dep!=null?hm(e.dep):''}</td>
       <td class="c${e.pause?'':' empty'}" data-f="pause">${hm(e.pause||0)}</td>
-      <td>${r?hm(r.dur):''}</td>
-      <td class="c com" data-f="com">${esc(e.com||'')}</td>
-      <td class="${r?(r.supp>0?'pos':r.supp<0?'neg':''):''}">${r?signed(r.supp):''}</td></tr>`;
+      <td>${R.r?hm(R.r.dur):''}</td>
+      <td class="c com" data-f="com">${comHTML(R)}</td>
+      <td class="${suppCls(R.r)}">${R.r?signed(R.r.supp):''}</td></tr>`;
   }
-  h+=`</tbody><tfoot><tr><td class="jour">Total</td><td></td><td></td><td>${hm(tPause)}</td><td>${hm(tDur)}</td><td></td><td>${signed(tSupp)}</td></tr></tfoot>`;
+  h+=`</tbody><tfoot><tr data-k="${tk}"><td class="jour">Total</td><td></td><td></td><td>${hm(t.P)}</td><td>${hm(t.D)}</td>
+    <td class="c com" data-f="tcom">${esc(get(tk).com||'')}</td><td>${signed(t.S)}</td></tr></tfoot>`;
   const tb=document.getElementById('tbl'); tb.innerHTML=h; tb.className=view==='month'?'month':'';
 }
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function light(hex){const n=parseInt(hex.slice(1),16);return ((n>>16)*299+((n>>8&255)*587)+((n&255)*114))/1000>150}
 
 /* ---------- Fenêtres ---------- */
 const ov=document.getElementById('ov'),sheet=document.getElementById('sheet');
 function open(html){sheet.innerHTML=html;ov.classList.add('show')}
-function close(){ov.classList.remove('show');sheet.innerHTML=''}
+function close(){if(rec)rec.abort();ov.classList.remove('show');sheet.innerHTML=''}
 ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const titleOf=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('fr-FR',{weekday:'short'})+' '+d+'/'+m+'/'+y};
+const dateOf=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d)};
+const titleOf=k=>{const d=dateOf(k);return d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+fmtDate(d)};
+const finePointer=matchMedia('(pointer:fine)').matches;   // PC avec souris/clavier
 
+/* ---------- Reconnaissance vocale (Chrome / Edge, Android et PC) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function listen(btn,onText){
+  if(!SR){alert('La commande vocale n\'est pas disponible dans ce navigateur. Utilisez Chrome ou Edge.');return}
+  if(rec){rec.abort();return}
+  rec=new SR();rec.lang='fr-FR';rec.interimResults=false;rec.maxAlternatives=1;
+  if(btn)btn.classList.add('rec');
+  rec.onresult=e=>onText(e.results[0][0].transcript);
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')alert('Accès au micro refusé. Autorisez le micro pour Planning dans les réglages du navigateur.');
+    else if(!['no-speech','aborted'].includes(e.error))alert('Commande vocale : '+e.error);
+  };
+  rec.onend=()=>{if(btn)btn.classList.remove('rec');rec=null};
+  try{rec.start()}catch(err){rec=null;if(btn)btn.classList.remove('rec')}
+}
+const L='(?<!\\p{L})', R_='(?!\\p{L})';
+const NUM={'zéro':0,'zero':0,'un':1,'une':1,'deux':2,'trois':3,'quatre':4,'cinq':5,'six':6,'sept':7,'huit':8,'neuf':9,'dix':10,'onze':11,
+  'douze':12,'treize':13,'quatorze':14,'quinze':15,'seize':16,'vingt':20,'trente':30,'quarante':40,'cinquante':50};
+function wordsToNum(s){
+  return s
+    .replace(new RegExp(L+'(vingt|trente|quarante|cinquante)(?:[- ]et[- ]|[- ])(une?|deux|trois|quatre|cinq|six|sept|huit|neuf)'+R_,'gu'),(_,a,b)=>NUM[a]+NUM[b])
+    .replace(new RegExp(L+'dix[- ](sept|huit|neuf)'+R_,'gu'),(_,b)=>10+NUM[b])
+    .replace(new RegExp(L+'(z[ée]ro|une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante)'+R_,'gu'),w=>NUM[w]);
+}
+function parseTime(seg){            // « 9h30 », « 9 heures et demie », « 17:45 », « midi », « 930 »…
+  const s=wordsToNum(seg.toLowerCase());let h=null,m=0,x;
+  if(/midi/.test(s))h=12; else if(/minuit/.test(s))h=0;
+  if((x=s.match(/(\d{1,2})\s*(?:h|heures?|:|\.)\s*(\d{1,2})?/))){h=+x[1];m=x[2]?+x[2]:0}
+  else if((x=s.match(/(?<!\d)(\d{3,4})(?!\d)/))){h=Math.floor(+x[1]/100);m=+x[1]%100}
+  else if(h==null&&(x=s.match(/(?<!\d)(\d{1,2})(?!\d)/)))h=+x[1];
+  else if(h!=null&&(x=s.match(/(?<!\d)(\d{1,2})(?!\d)/)))m=+x[1];
+  if(h==null)return null;
+  if(/et demie?/.test(s)&&!m)m=30; else if(/et quart/.test(s)&&!m)m=15;
+  else if(/moins le quart/.test(s)){h-=1;m=45} else if((x=s.match(/moins (\d{1,2})/))){h-=1;m=60-+x[1]}
+  if(/apr[eè]s[- ]midi|du soir/.test(s)&&h<12)h+=12;
+  if(h<0)h+=24;
+  return h>23||m>59?null:h*60+m;
+}
+function parseDuration(seg){        // « 1 heure », « 30 minutes », « une demi-heure », « pas de pause »…
+  const s=wordsToNum(seg.toLowerCase());let x,t=null;
+  if(/pas de|aucune|sans/.test(s))t=0;
+  if((x=s.match(/(\d{1,2})\s*(?:h|heures?)\s*(\d{1,2})?/))){t=+x[1]*60+(x[2]?+x[2]:0);if(!x[2]&&/et demie?/.test(s))t+=30;else if(!x[2]&&/et quart/.test(s))t+=15}
+  else if(/demi[- ]?heure/.test(s))t=30;
+  else if(/quart d.heure/.test(s))t=15;
+  else if((x=s.match(/(\d{1,3})\s*(?:min|minutes?|mn)/)))t=+x[1];
+  else if((x=s.match(/(?<!\d)(\d{1,3})(?!\d)/))){const n=+x[1];t=n<=2?n*60:n}
+  return t==null?null:PAUSES.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a);
+}
+const WD=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+function voiceDay(s){                // « hier », « lundi », « le 12 »… sinon aujourd'hui
+  const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate());let x;
+  if(/avant[- ]hier/.test(s))return addDays(today,-2);
+  if(new RegExp(L+'hier'+R_,'u').test(s))return addDays(today,-1);
+  if(new RegExp(L+'demain'+R_,'u').test(s))return addDays(today,1);
+  for(let i=0;i<7;i++)if(new RegExp(L+WD[i]+R_,'u').test(s)){
+    const base=view==='week'?monday(cur):monday(today);return addDays(base,(i+6)%7)}
+  if((x=s.match(new RegExp(L+'le (\\d{1,2})(?:er)?(?!\\s*(?:h|heures?|:|\\d))','u'))))return new Date(cur.getFullYear(),cur.getMonth(),+x[1]);
+  return today;
+}
+function parseVoice(raw){
+  const low=raw.toLowerCase().replace(/’/g,"'"),v={};
+  let cmd=low;
+  const cm=new RegExp(L+'(commentaires?|note|remarque)'+R_+'\\s*:?\\s*','u').exec(low);
+  if(cm){const c=raw.slice(cm.index+cm[0].length).trim();if(c)v.com=cap(c);cmd=low.slice(0,cm.index)}
+  const d=voiceDay(cmd),k=key(d);
+  const marks=[...cmd.matchAll(new RegExp(L+'(arriv\\p{L}*|d[ée]but|d[ée]part|fin|pause)'+R_,'gu'))];
+  marks.forEach((m,i)=>{
+    const seg=cmd.slice(m.index+m[0].length,i+1<marks.length?marks[i+1].index:undefined),w=m[1];
+    if(w==='pause'){const p=parseDuration(seg);if(p!=null)v.pause=p}
+    else if(w.startsWith('arriv')||/^d[ée]but/.test(w)){const t=parseTime(seg);if(t!=null)v.arr=t}
+    else{const t=parseTime(seg);if(t!=null)v.dep=t}
+  });
+  const arr=v.arr!=null?v.arr:get(k).arr;      // « départ 5h30 » après une arrivée à 9h → 17h30
+  if(v.dep!=null&&arr!=null&&v.dep<arr&&v.dep+720<1440)v.dep+=720;
+  return {d,k,v};
+}
+function voiceCommand(){
+  const fab=document.getElementById('micFab');
+  listen(fab,txt=>{
+    const p=parseVoice(txt),v=p.v,old=get(p.k).com,lines=[];
+    if(v.arr!=null)lines.push(['Arrivée',hm(v.arr)]);
+    if(v.dep!=null)lines.push(['Départ',hm(v.dep)]);
+    if(v.pause!=null)lines.push(['Pause',hm(v.pause)]);
+    if(v.com)lines.push([old?'Commentaire (ajouté)':'Commentaire',v.com]);
+    if(!lines.length){
+      open(`<h3>🎤 Commande non comprise</h3><p class="heard">« ${esc(txt)} »</p>
+        <p class="hint">Exemples :<br>« arrivée 9h30 départ 17h45 pause 1 heure »<br>« hier départ 18h15 »<br>« lundi commentaire réunion client à Rennes »</p>
+        <div class="actions"><button id="cc">Fermer</button><button class="pri" id="again">🎤 Réessayer</button></div>`);
+      cc.onclick=close;again.onclick=()=>{close();voiceCommand()};return;
+    }
+    open(`<h3>🎤 ${titleOf(p.k)}</h3><p class="heard">« ${esc(txt)} »</p>
+      <div class="recap">${lines.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
+      <div class="actions"><button class="left" id="again">🎤 Recommencer</button><button id="cc">Annuler</button><button class="pri" id="ok">Enregistrer</button></div>`);
+    cc.onclick=close;again.onclick=()=>{close();voiceCommand()};
+    ok.onclick=()=>{close();if(v.com&&old)v.com=old+' — '+v.com;cur=p.d;setFields(p.k,v)};
+  });
+}
+
+/* ---------- Saisie d'une heure : roues, pavé numérique, voix, choix rapide ---------- */
 function wheel(n,sel){
   const w=document.createElement('div');w.className='wheel';
   w.innerHTML='<div class="pad"></div>'+[...Array(n)].map((_,i)=>`<div class="it" data-i="${i}">${pad(i)}</div>`).join('')+'<div class="pad"></div>';
@@ -210,35 +420,57 @@ function wheel(n,sel){
   requestAnimationFrame(()=>w.set(sel));
   return w;
 }
+function typed(v){                  // « 930 », « 0930 », « 9h30 », « 9:30 », « 17 »
+  const s=v.trim();if(!s)return null;
+  let x=s.match(/^(\d{1,2})\s*[h:.,]\s*(\d{0,2})$/);
+  if(x){const h=+x[1],m=x[2]?+x[2]:0;return h<24&&m<60?h*60+m:null}
+  const d=s.replace(/\D/g,'');
+  if(d.length<=2&&d.length){return +d<24?+d*60:null}
+  if(d.length<=4){const h=+d.slice(0,-2),m=+d.slice(-2);return h<24&&m<60?h*60+m:null}
+  return null;
+}
 function pickTime(k,f){
-  const now=new Date(), v=get(k)[f], init=v!=null?v:now.getHours()*60+now.getMinutes();
-  open(`<h3>${f==='arr'?'Arrivée':'Départ'} — ${titleOf(k)}</h3><div class="wheels" id="wh"></div>
-    <button class="now" id="nowB">Maintenant</button>
+  const now=new Date(),v=get(k)[f],init=v!=null?v:now.getHours()*60+now.getMinutes();
+  open(`<h3>${f==='arr'?'Arrivée':'Départ'} — ${titleOf(k)}</h3>
+    <div class="kb"><input id="kb" type="text" inputmode="numeric" autocomplete="off" placeholder="Taper l'heure, ex. 0930">${SR?'<button class="mic" id="micT" title="Dicter l\'heure">🎤</button>':''}</div>
+    <div class="wheels" id="wh"></div>
+    <div class="chips"><button id="nowB">Maintenant</button>${f==='arr'?'<button class="q" id="q930">09h30</button>':''}</div>
     <div class="actions"><button class="left" id="clr">Effacer</button><button id="cc">Annuler</button><button class="pri" id="ok">OK</button></div>`);
   const H=wheel(24,Math.floor(init/60)),M=wheel(60,init%60),s=document.createElement('span');
   s.className='sep';s.textContent='h';
   document.getElementById('wh').append(H,s,M);
-  nowB.onclick=()=>{const n=new Date();H.set(n.getHours(),true);M.set(n.getMinutes(),true)};
+  const go=m=>{H.set(Math.floor(m/60),true);M.set(m%60,true)};
+  const done=()=>{const t=typed(kb.value),m=t!=null?t:H.val()*60+M.val();close();setField(k,f,m)};
+  kb.oninput=()=>{const t=typed(kb.value);if(t!=null&&kb.value.replace(/\D/g,'').length>=3)go(t)};
+  kb.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(kb.value&&typed(kb.value)==null){kb.select();return}done()}};
+  if(finePointer)kb.focus();
+  if(window.micT)micT.onclick=()=>listen(micT,txt=>{const t=parseTime(txt);if(t==null){kb.value='';kb.placeholder='Non compris : « '+txt+' »';return}kb.value=hm(t);go(t)});
+  nowB.onclick=()=>{const n=new Date();kb.value='';go(n.getHours()*60+n.getMinutes())};
+  if(window.q930)q930.onclick=()=>{close();setField(k,f,570)};
   clr.onclick=()=>{close();setField(k,f,null)};
   cc.onclick=close;
-  ok.onclick=()=>{const m=H.val()*60+M.val();close();setField(k,f,m)};
+  ok.onclick=done;
 }
 function pickPause(k){
   const p=get(k).pause||0;
   open(`<h3>Pause — ${titleOf(k)}</h3><div class="list">${PAUSES.map(m=>`<button data-m="${m}" class="${m===p?'sel':''}">${hm(m)}</button>`).join('')}</div>`);
-  sheet.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{close();setField(k,'pause',+b.dataset.m||null)});
+  sheet.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{close();setField(k,'pause',+b.dataset.m)});
 }
 function pickColor(k){
-  const c=get(k).color||'';
-  open(`<h3>Couleur — ${titleOf(k)}</h3><div class="colors">${COLORS.map(o=>`<button data-c="${o.c}" class="${o.c===c?'sel':''}" style="background:${o.c||'#1b1b1b'};color:${o.c&&light(o.c)?'#000':'#fff'}">${o.n}</button>`).join('')}</div>
+  const R=row(dateOf(k));
+  open(`<h3>Couleur — ${titleOf(k)}</h3>${R.hol?`<p class="hint">Jour férié : ${esc(R.hol)} (rouge par défaut)</p>`:''}
+    <div class="colors">${COLORS.map(o=>`<button data-c="${o.c}" class="${o.lab?'lab ':''}${o.c===R.color?'sel':''}"
+      style="background:${o.c||'#1b1b1b'};color:${o.c&&light(o.c)?'#000':'#fff'}">${o.n}</button>`).join('')}</div>
     <div class="actions"><button id="cc">Annuler</button></div>`);
-  sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();setField(k,'color',b.dataset.c)});
+  sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();
+    const c=b.dataset.c;setField(k,'color',c===''&&R.hol?'none':(c===FERIE&&R.hol?null:c))});
   cc.onclick=close;
 }
-function editCom(k){
-  open(`<h3>Commentaire — ${titleOf(k)}</h3><textarea id="ta"></textarea>
+function editCom(k,title){
+  open(`<h3>${esc(title)}</h3><div class="tarow"><textarea id="ta"></textarea>${SR?'<button class="mic" id="micC" title="Dicter">🎤</button>':''}</div>
     <div class="actions"><button class="left" id="clr">Effacer</button><button id="cc">Annuler</button><button class="pri" id="ok">OK</button></div>`);
-  ta.value=get(k).com||'';ta.focus();
+  ta.value=get(k).com||'';if(finePointer)ta.focus();
+  if(window.micC)micC.onclick=()=>listen(micC,txt=>{ta.value=(ta.value.trim()?ta.value.trim()+' ':'')+(ta.value.trim()?txt:cap(txt))});
   clr.onclick=()=>{close();setField(k,'com',null)};
   cc.onclick=close;
   ok.onclick=()=>{const v=ta.value.trim();close();setField(k,'com',v)};
@@ -246,8 +478,28 @@ function editCom(k){
 document.getElementById('tbl').addEventListener('click',e=>{
   const td=e.target.closest('td.c');if(!td)return;
   const k=td.parentElement.dataset.k,f=td.dataset.f;
-  ({arr:()=>pickTime(k,'arr'),dep:()=>pickTime(k,'dep'),pause:()=>pickPause(k),color:()=>pickColor(k),com:()=>editCom(k)})[f]();
+  ({arr:()=>pickTime(k,'arr'),dep:()=>pickTime(k,'dep'),pause:()=>pickPause(k),color:()=>pickColor(k),
+    com:()=>editCom(k,'Commentaire — '+titleOf(k)),tcom:()=>editCom(k,'Note — '+periodName())})[f]();
 });
+
+/* ---------- PDF du mois ---------- */
+function printMonth(){
+  const y=cur.getFullYear(),mo=cur.getMonth(),n=new Date(y,mo+1,0).getDate(),title=monthName(new Date(y,mo,1));
+  const list=[...Array(n)].map((_,i)=>row(new Date(y,mo,i+1))),t=totals(list),tc=get('total-M'+y+'-'+pad(mo+1)).com||'';
+  const rows=list.map(R=>`<tr><td class="jour" style="${cellStyle(R.color)}">${dayLabel(R.d)}${R.tag?`<span class="tag">${esc(R.tag)}</span>`:''}</td>
+    <td>${R.e.arr!=null?hm(R.e.arr):''}</td><td>${R.e.dep!=null?hm(R.e.dep):''}</td><td>${R.e.pause?hm(R.e.pause):''}</td>
+    <td>${R.r?hm(R.r.dur):''}</td><td class="com">${comHTML(R)}</td><td class="${suppCls(R.r)}">${R.r?signed(R.r.supp):''}</td></tr>`).join('');
+  document.getElementById('print').innerHTML=`
+    <div class="p-head"><div><div class="p-name">${esc(cfg.name)}</div><div class="p-co">${esc(cfg.company)}</div></div>
+      <div class="p-title">Relevé d'heures<div class="p-month">${title}</div></div></div>
+    <table><colgroup><col style="width:15%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col><col style="width:11%"></colgroup>
+      ${HEAD}<tbody>${rows}</tbody>
+      <tfoot><tr><td class="jour">Total</td><td></td><td></td><td>${hm(t.P)}</td><td>${hm(t.D)}</td><td class="com">${esc(tc)}</td><td>${signed(t.S)}</td></tr></tfoot></table>
+    <div class="p-legend">${COLORS.filter(o=>o.lab).map(o=>`<span style="--c:${o.c}">${o.n}</span>`).join('')}<span style="margin-left:auto">Base : ${hm(cfg.daily)} / jour</span></div>`;
+  const old=document.title;document.title=`Planning ${cfg.name} - ${title}`;   // nom du fichier PDF proposé
+  addEventListener('afterprint',()=>{document.title=old},{once:true});
+  setTimeout(()=>print(),100);
+}
 
 /* ---------- Menu : réglages, export, sauvegarde ---------- */
 function download(name,content,type){
@@ -255,9 +507,11 @@ function download(name,content,type){
   a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 function exportCSV(){
-  const rows=[['Jour','Date','Arrivée','Départ','Pause','Durée','Commentaire','Heures supp.']];
-  for(const d of days()){const k=key(d),e=get(k),r=calc(e);
-    rows.push([dayLabel(d),fmtDate(d),e.arr!=null?hm(e.arr):'',e.dep!=null?hm(e.dep):'',hm(e.pause||0),r?hm(r.dur):'',e.com||'',r?signed(r.supp):''])}
+  const list=days().map(row),t=totals(list);
+  const rows=[['Jour','Date','Libellé','Arrivée','Départ','Pause','Durée','Commentaire','Heures supp.']];
+  for(const R of list){const e=R.e;
+    rows.push([dayLabel(R.d),fmtDate(R.d),R.tag,e.arr!=null?hm(e.arr):'',e.dep!=null?hm(e.dep):'',hm(e.pause||0),R.r?hm(R.r.dur):'',comText(R),R.r?signed(R.r.supp):''])}
+  rows.push(['Total','','','','',hm(t.P),hm(t.D),get(tKey()).com||'',signed(t.S)]);
   const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const name=view==='week'?`planning_S${isoWeek(monday(cur))}_${monday(cur).getFullYear()}.csv`:`planning_${cur.getFullYear()}-${pad(cur.getMonth()+1)}.csv`;
   download(name,csv,'text/csv');
@@ -269,27 +523,34 @@ document.getElementById('menuBtn').onclick=()=>{
   open(`<h3>Menu</h3>${acct}<div class="list">
     ${syncUser&&syncState!=='off'?'<button id="mOut" class="red">Se déconnecter</button>':'<button id="mIn" class="sel">Se connecter avec Google</button>'}
     <button id="mToday">Aller à aujourd'hui</button>
+    <button id="mPrint">Imprimer / PDF – ${monthName(cur)}</button>
     <button id="mCsv">Exporter la ${view==='week'?'semaine':'mois'} (CSV / Excel)</button>
-    <button id="mPrint">Imprimer / PDF</button>
+    ${SR?'<button id="mVoice">Aide commande vocale 🎤</button>':''}
     <button id="mBak">Sauvegarder toutes les données (JSON)</button>
     <button id="mRes">Restaurer une sauvegarde (JSON)</button></div>
     <label>Heures à faire par jour</label>
     <div style="display:flex;gap:8px"><input type="number" id="dh" min="0" max="23" value="${Math.floor(cfg.daily/60)}"><span class="sep">h</span><input type="number" id="dm" min="0" max="59" step="5" value="${cfg.daily%60}"></div>
+    <label>Nom (en-tête du PDF)</label><input type="text" id="cName" value="${esc(cfg.name)}">
+    <label>Société (en-tête du PDF)</label><input type="text" id="cCo" value="${esc(cfg.company)}">
     <div class="actions"><button class="pri" id="cc">Fermer</button></div>`);
   mToday.onclick=()=>{cur=new Date();close();render()};
   mCsv.onclick=()=>{close();exportCSV()};
-  mPrint.onclick=()=>{close();setTimeout(print,100)};
+  mPrint.onclick=()=>{close();printMonth()};
   mBak.onclick=()=>{close();download('planning_sauvegarde_'+key(new Date())+'.json',JSON.stringify({version:1,cfg,data},null,1),'application/json')};
   mRes.onclick=()=>{close();fileIn.click()};
+  if(window.mVoice)mVoice.onclick=()=>{open(`<h3>Commande vocale 🎤</h3><p class="hint">Touchez le bouton 🎤 en bas à droite, puis parlez. Par défaut, la saisie va sur <b>aujourd'hui</b>.</p>
+    <div class="recap"><div><span>Heures</span><b>« arrivée 9h30 départ 17h45 »</b></div><div><span>Pause</span><b>« pause 1 heure » / « pause 30 minutes »</b></div>
+    <div><span>Autre jour</span><b>« hier… » / « lundi… » / « le 12… »</b></div><div><span>Commentaire</span><b>« commentaire réunion client »</b></div></div>
+    <p class="hint">Le commentaire doit être dit en dernier. Un récapitulatif s'affiche avant d'enregistrer.</p><div class="actions"><button class="pri" id="cc">OK</button></div>`);cc.onclick=close};
   if(window.mIn)mIn.onclick=()=>{close();login()};
   if(window.mOut)mOut.onclick=()=>{if(confirm('Se déconnecter ? Les données restent sur cet appareil mais ne seront plus synchronisées.')){close();sync.logout()}};
-  const upd=()=>{cfg.daily=(+dh.value||0)*60+(+dm.value||0);save();render();if(window.sync)sync.saveCfg(cfg)};
-  dh.onchange=upd;dm.onchange=upd;cc.onclick=close;
+  const upd=()=>{cfg.daily=(+dh.value||0)*60+(+dm.value||0);cfg.name=cName.value.trim();cfg.company=cCo.value.trim();save();render();if(window.sync)sync.saveCfg(cfg)};
+  dh.onchange=upd;dm.onchange=upd;cName.onchange=upd;cCo.onchange=upd;cc.onclick=close;
 };
 fileIn.onchange=async()=>{
   const f=fileIn.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j.data)throw new Error('fichier invalide');
-    if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){data=j.data;if(j.cfg)cfg=Object.assign(cfg,j.cfg);save();render();
+    if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){data=j.data;if(j.cfg)cfg=Object.assign({},DEF_CFG,j.cfg);save();render();
       if(window.sync){sync.saveAll(data);sync.saveCfg(cfg)}}}
   catch(e){alert('Restauration impossible : '+e.message)}
   fileIn.value='';
@@ -306,6 +567,7 @@ document.querySelector('header').addEventListener('touchend',e=>{if(tx==null)ret
 
 document.getElementById('syncIco').onclick=()=>document.getElementById('menuBtn').click();
 document.getElementById('bannerBtn').onclick=login;
+if(SR){const f=document.getElementById('micFab');f.hidden=false;f.onclick=voiceCommand}
 
 render();renderSync();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
@@ -399,6 +661,5 @@ onAuthStateChanged(auth,u=>{
   },fail));
 });
 </script>
-<style media="print">header,.tabs,#ov{display:none!important}body{background:#fff;color:#000}td,th{background:#fff!important;color:#000!important;border:1px solid #000!important;height:auto!important;padding:4px!important}table{min-width:0}</style>
 </body>
 </html>
