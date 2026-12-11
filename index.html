@@ -25,8 +25,13 @@ header .nav{font-size:16px;white-space:nowrap}
 /* Tableau : en portrait, Jour + Arrivée + Départ + Pause + Durée remplissent l'écran,
    Commentaire et Heures supp. sont à droite (glisser le doigt). */
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;table-layout:fixed;width:calc(184*var(--vw,1vw))}
-col.cj{width:calc(24*var(--vw,1vw))} col.ct{width:calc(19*var(--vw,1vw))} col.cc{width:calc(60*var(--vw,1vw))} col.cs{width:calc(24*var(--vw,1vw))}
+table{border-collapse:collapse;table-layout:fixed;width:calc(176*var(--vw,1vw))}
+col.cj{width:calc(24*var(--vw,1vw))} col.ct{width:calc(19*var(--vw,1vw))} col.cc{width:calc(52*var(--vw,1vw))} col.cs{width:calc(24*var(--vw,1vw))}
+/* Glissement en 2 positions : (1) Jour → Durée, (2) Jour fixe + Commentaire + Heures supp. en entier */
+html.phone .wrap{scroll-snap-type:x mandatory;scroll-padding-left:calc(24*var(--vw,1vw))}
+html.phone #tbl thead th:nth-child(1),html.phone #tbl thead th:nth-child(6){scroll-snap-align:start}
+/* Bordures séparées : la colonne Jour fixe masque proprement les colonnes qui passent dessous */
+#tbl{border-collapse:separate;border-spacing:0} #tbl td{border-width:0 1px 1px 0} #tbl tbody tr:first-child td{border-top-width:1px}
 @media(min-width:700px){html:not(.phone) table{width:100%} html:not(.phone) col.cj{width:12%} html:not(.phone) col.ct{width:10%} html:not(.phone) col.cc{width:auto} html:not(.phone) col.cs{width:11%}}
 th{background:var(--blue);color:#fff;font-weight:600;padding:10px 2px;font-size:14px;line-height:1.15}
 td{background:var(--cell);border:1px solid var(--line);text-align:center;padding:4px 2px;height:60px;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}

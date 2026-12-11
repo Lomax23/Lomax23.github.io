@@ -1,5 +1,5 @@
 // Service worker : permet à l'app de fonctionner hors connexion une fois installée.
-const CACHE = 'planning-v6';
+const CACHE = 'planning-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
