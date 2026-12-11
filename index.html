@@ -114,6 +114,7 @@ header .sync::after{content:"";position:absolute;right:2px;bottom:8px;width:9px;
 #print{display:none}
 @media print{
   @page{size:A4 portrait;margin:0}
+  html{zoom:1!important}  /* PDF identique au PC, même sur téléphone en mode « Site pour ordinateur » */
   html,body{background:#fff!important;padding:0}
   body>*:not(#print){display:none!important}
   #print{display:block;padding:10mm 11mm;color:#111;font-family:Roboto,"Segoe UI",Arial,sans-serif}
@@ -145,7 +146,9 @@ header .sync::after{content:"";position:absolute;right:2px;bottom:8px;width:9px;
    Test sur PC : ajouter ?phone=412 à l'adresse. */
 (function(){
   const R=document.documentElement,q=+new URLSearchParams(location.search).get('phone')||0;
+  let printing=false;
   function fit(){
+    if(printing)return;
     R.style.zoom='';
     const touch=q>0||matchMedia('(pointer:coarse)').matches,sw=q||screen.width,W=innerWidth,H=innerHeight;
     const z=touch&&W>sw*1.2?W/sw:1;
@@ -154,6 +157,9 @@ header .sync::after{content:"";position:absolute;right:2px;bottom:8px;width:9px;
     R.classList.toggle('phone',touch&&W/z<700);
   }
   fit();addEventListener('resize',fit);
+  // Impression / PDF : on retire l'adaptation téléphone pour garder la mise en page A4 complète
+  addEventListener('beforeprint',()=>{printing=true;R.style.zoom='';R.classList.remove('phone')});
+  addEventListener('afterprint',()=>{printing=false;fit()});
 })();
 </script>
 </head>
