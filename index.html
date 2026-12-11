@@ -25,12 +25,12 @@ header .nav{font-size:16px;white-space:nowrap}
 /* Tableau : en portrait, Jour + Arrivée + Départ + Pause + Durée remplissent l'écran,
    Commentaire et Heures supp. sont à droite (glisser le doigt). */
 .wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;table-layout:fixed;width:184vw}
-col.cj{width:24vw} col.ct{width:19vw} col.cc{width:60vw} col.cs{width:24vw}
-@media(min-width:700px){table{width:100%} col.cj{width:12%} col.ct{width:10%} col.cc{width:auto} col.cs{width:11%}}
+table{border-collapse:collapse;table-layout:fixed;width:calc(184*var(--vw,1vw))}
+col.cj{width:calc(24*var(--vw,1vw))} col.ct{width:calc(19*var(--vw,1vw))} col.cc{width:calc(60*var(--vw,1vw))} col.cs{width:calc(24*var(--vw,1vw))}
+@media(min-width:700px){html:not(.phone) table{width:100%} html:not(.phone) col.cj{width:12%} html:not(.phone) col.ct{width:10%} html:not(.phone) col.cc{width:auto} html:not(.phone) col.cs{width:11%}}
 th{background:var(--blue);color:#fff;font-weight:600;padding:10px 2px;font-size:14px;line-height:1.15}
 td{background:var(--cell);border:1px solid var(--line);text-align:center;padding:4px 2px;height:60px;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-@media(min-width:700px){th{font-size:15px}td{font-size:17px;height:64px}}
+@media(min-width:700px){html:not(.phone) th{font-size:15px}html:not(.phone) td{font-size:17px;height:64px}}
 .month td{height:44px;font-size:15px}
 td.c{cursor:pointer}
 td.c:active{filter:brightness(1.4)}
@@ -50,8 +50,8 @@ tfoot td.com{font-weight:400;font-size:14px;border-left:1px solid #fff6}
 /* Fenêtres */
 #ov{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:50}
 #ov.show{display:flex}
-.sheet{background:#262626;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:16px;max-height:92vh;overflow:auto}
-@media(min-width:700px){#ov{align-items:center}.sheet{border-radius:14px}}
+.sheet{background:#262626;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:16px;max-height:calc(92*var(--vh,1vh));overflow:auto}
+@media(min-width:700px){html:not(.phone) #ov{align-items:center}html:not(.phone) .sheet{border-radius:14px}}
 .sheet h3{margin:0 0 12px;font-weight:500;font-size:18px}
 .list button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--txt);font-size:18px;padding:14px 10px;border-radius:8px;cursor:pointer}
 .list button:hover,.list button.sel{background:#333}
@@ -138,6 +138,24 @@ header .sync::after{content:"";position:absolute;right:2px;bottom:8px;width:9px;
 #print .p-legend{margin-top:3mm;font-size:8.5pt;display:flex;gap:6mm;color:#333}
 #print .p-legend span::before{content:"";display:inline-block;width:3.5mm;height:3.5mm;margin-right:1.5mm;vertical-align:-.6mm;background:var(--c);border-radius:1mm}
 </style>
+<script>
+/* Téléphone en mode « Site pour ordinateur » (Chrome Android) : la page reçoit ~980 px de large au lieu
+   de la largeur du téléphone. On le détecte et on remet tout à l'échelle du téléphone (zoom), pour garder
+   l'affichage portrait : Jour → Durée sur la largeur de l'écran, Commentaire et Heures supp. à droite.
+   Test sur PC : ajouter ?phone=412 à l'adresse. */
+(function(){
+  const R=document.documentElement,q=+new URLSearchParams(location.search).get('phone')||0;
+  function fit(){
+    R.style.zoom='';
+    const touch=q>0||matchMedia('(pointer:coarse)').matches,sw=q||screen.width,W=innerWidth,H=innerHeight;
+    const z=touch&&W>sw*1.2?W/sw:1;
+    if(z>1)R.style.zoom=z;
+    R.style.setProperty('--vw',(W/z/100)+'px');R.style.setProperty('--vh',(H/z/100)+'px');
+    R.classList.toggle('phone',touch&&W/z<700);
+  }
+  fit();addEventListener('resize',fit);
+})();
+</script>
 </head>
 <body>
 <header>
