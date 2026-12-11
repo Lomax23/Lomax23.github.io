@@ -192,6 +192,12 @@ const COLORS=[
   {n:'Congés',c:'#43A047',lab:1},{n:'Férié',c:FERIE,lab:1},{n:'CESI',c:'#FFD600',lab:1},
   {n:'Orange',c:'#FF9800'},{n:'Bleu',c:'#1E88E5'},{n:'Violet',c:'#8E24AA'},{n:'Gris',c:'#757575'}];
 const LABEL={};COLORS.forEach(o=>{if(o.lab)LABEL[o.c]=o.n});
+// Cellules préremplies selon la couleur du jour (heures en minutes)
+const PRESET={
+  '#43A047':{arr:570,dep:1050,pause:60,com:'Congés'},   // Congés : 09h30 – 17h30, pause 01h00
+  '#FFD600':{arr:540,dep:1020,pause:60,com:'CESI'},     // CESI   : 09h00 – 17h00, pause 01h00
+  [FERIE]:  {arr:570,dep:1050,pause:60}};               // Férié  : 09h30 – 17h30, pause 01h00
+const PRESET_COMS=['Congés','CESI'];
 const DEF_CFG={daily:420,name:'Laurent Langlois',company:'2Clicks'};
 function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(CFG,JSON.stringify(cfg))}catch(e){alert('Sauvegarde impossible : '+e.message)}}
@@ -221,7 +227,9 @@ function calc(e){
   d-=(e.pause||0); return {dur:d, supp:d-cfg.daily};
 }
 function setFields(k,obj){
-  const e=Object.assign({},get(k));
+  let e=Object.assign({},get(k));
+  // Jour férié encore prérempli automatiquement : on enregistre ces valeurs avant d'en modifier une
+  if(/^\d{4}-\d\d-\d\d$/.test(k)&&!('color' in obj)){const R=row(dateOf(k));if(R.virt)e=Object.assign({},R.e)}
   for(const f in obj){const v=obj[f];
     if(v===null||v===''||v===undefined||(f==='pause'&&v===0))delete e[f]; else e[f]=v}
   if(Object.keys(e).length)data[k]=e; else delete data[k];
@@ -253,9 +261,11 @@ const holiday=d=>holidays(d.getFullYear())[key(d)]||'';
 
 /* ---------- Une ligne du tableau (écran, CSV et PDF) ---------- */
 function row(d){
-  const k=key(d),e=get(k),r=calc(e),hol=holiday(d);
+  const k=key(d),hol=holiday(d);let e=get(k),virt=false;
   const color=e.color==='none'?'':(e.color||(hol?FERIE:''));   // jour férié : rouge par défaut
-  return {d,k,e,r,hol,color,tag:hol||LABEL[color]||''};
+  // Jour férié en semaine, rouge, sans heures saisies : 09h30 – 17h30, pause 01h00 préremplis
+  if(hol&&color===FERIE&&d.getDay()%6&&e.arr==null&&e.dep==null&&e.pause==null){e=Object.assign({},PRESET[FERIE],e);virt=true}
+  return {d,k,e,r:calc(e),hol,color,virt,tag:hol||LABEL[color]||''};
 }
 const cellStyle=c=>c?`background:${c};color:${light(c)?'#000':'#fff'};font-weight:700`:'';
 const suppCls=r=>r?(r.supp>0?'pos':r.supp<0?'neg':''):'';
@@ -454,7 +464,7 @@ function typed(v){                  // « 930 », « 0930 », « 9h30 », « 9:3
   return null;
 }
 function pickTime(k,f){
-  const now=new Date(),v=get(k)[f],init=v!=null?v:now.getHours()*60+now.getMinutes();
+  const now=new Date(),v=row(dateOf(k)).e[f],init=v!=null?v:now.getHours()*60+now.getMinutes();
   open(`<h3>${f==='arr'?'Arrivée':'Départ'} — ${titleOf(k)}</h3>
     <div class="kb"><input id="kb" type="text" inputmode="numeric" autocomplete="off" placeholder="Taper l'heure, ex. 0930">${SR?'<button class="mic" id="micT" title="Dicter l\'heure">🎤</button>':''}</div>
     <div class="wheels" id="wh"></div>
@@ -476,7 +486,7 @@ function pickTime(k,f){
   ok.onclick=done;
 }
 function pickPause(k){
-  const p=get(k).pause||0;
+  const p=row(dateOf(k)).e.pause||0;
   open(`<h3>Pause — ${titleOf(k)}</h3><div class="list">${PAUSES.map(m=>`<button data-m="${m}" class="${m===p?'sel':''}">${hm(m)}</button>`).join('')}</div>`);
   sheet.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{close();setField(k,'pause',+b.dataset.m)});
 }
@@ -486,9 +496,28 @@ function pickColor(k){
     <div class="colors">${COLORS.map(o=>`<button data-c="${o.c}" class="${o.lab?'lab ':''}${o.c===R.color?'sel':''}"
       style="background:${o.c||'#1b1b1b'};color:${o.c&&light(o.c)?'#000':'#fff'}">${o.n}</button>`).join('')}</div>
     <div class="actions"><button id="cc">Annuler</button></div>`);
-  sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();
-    const c=b.dataset.c;setField(k,'color',c===''&&R.hol?'none':(c===FERIE&&R.hol?null:c))});
+  sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{close();applyColor(k,b.dataset.c,R)});
   cc.onclick=close;
+}
+// Couleur du jour + cellules préremplies (Congés, CESI, Férié)
+function applyColor(k,c,R){
+  const cur=get(k),p=PRESET[c],obj={color:c===''&&R.hol?'none':(c===FERIE&&R.hol?null:c)};
+  const same=(e,q)=>!!q&&e.arr===q.arr&&e.dep===q.dep&&(e.pause||0)===q.pause;
+  const isPreset=e=>Object.values(PRESET).some(q=>same(e,q));
+  const hasTimes=cur.arr!=null||cur.dep!=null;
+  // Commentaire : on retire l'ancien libellé automatique (« Congés », « CESI ») avant de mettre le nouveau
+  let com=cur.com||'';
+  for(const l of PRESET_COMS){if(com===l)com='';else if(com.startsWith(l+' — '))com=com.slice(l.length+3)}
+  if(p){
+    const holidayDefault=R.hol&&c===FERIE&&R.d.getDay()%6&&!hasTimes;      // déjà prérempli automatiquement
+    const keep=hasTimes&&!isPreset(cur)&&!confirm(`Remplacer les heures déjà saisies par ${hm(p.arr)} → ${hm(p.dep)}, pause ${hm(p.pause)} ?`);
+    if(!holidayDefault&&!keep){obj.arr=p.arr;obj.dep=p.dep;obj.pause=p.pause}
+    obj.com=p.com?(com?p.com+' — '+com:p.com):com;
+  }else{
+    if(isPreset(cur)){obj.arr=null;obj.dep=null;obj.pause=null}             // on retire le préremplissage
+    obj.com=com;
+  }
+  setFields(k,obj);
 }
 function editCom(k,title){
   open(`<h3>${esc(title)}</h3><div class="tarow"><textarea id="ta"></textarea>${SR?'<button class="mic" id="micC" title="Dicter">🎤</button>':''}</div>
